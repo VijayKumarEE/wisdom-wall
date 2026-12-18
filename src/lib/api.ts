@@ -182,6 +182,58 @@ export async function fetchTopPosts(limit = 3): Promise<Post[]> {
   }
 }
 
+export async function fetchTopPostsWithCounts(limit = 3): Promise<PostWithMeta[]> {
+  try {
+    const { data: scores, error: scoresError } = await supabase
+      .from('post_scores')
+      .select('id')
+      .order('total', { ascending: false })
+      .limit(limit)
+    check(scoresError)
+
+    const ids = (scores ?? []).map((score) => score.id)
+    if (ids.length === 0) {
+      return []
+    }
+
+    const { data, error } = await supabase
+      .from('posts')
+      .select('*')
+      .in('id', ids)
+      .order('created_at', { ascending: false })
+    check(error)
+
+    const posts = (data ?? []) as Post[]
+    const reactionsByPost: Record<string, ReactionCounts> = {}
+
+    if (posts.length > 0) {
+      const { data: rows, error: countsError } = await supabase
+        .from('reaction_counts')
+        .select('post_id, kind, n')
+        .in('post_id', ids)
+      check(countsError)
+
+      for (const row of (rows ?? []) as ReactionCountRow[]) {
+        if (!reactionsByPost[row.post_id]) {
+          reactionsByPost[row.post_id] = { ...EMPTY_COUNTS }
+        }
+        reactionsByPost[row.post_id][row.kind] = row.n
+      }
+    }
+
+    return posts.map((post) => ({
+      ...post,
+      reactions: reactionsByPost[post.id] ?? { ...EMPTY_COUNTS },
+      replies: [],
+    }))
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error('Failed to load top posts')
+  }
+}
+
 export function subscribeToChanges(
   onPostChange: (post: Post) => void,
   onReactionChange: (reaction: Reaction) => void,

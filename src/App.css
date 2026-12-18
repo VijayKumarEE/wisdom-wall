@@ -542,3 +542,244 @@ button.switch:hover {
     margin-top: 10px;
   }
 }
+
+/* Feed header: stories count + live status */
+.feed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.feed-count {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b9a898;
+  box-shadow: 0 0 0 rgba(185, 168, 152, 0.4);
+}
+
+.live-dot.live {
+  background: #2e8a5a;
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+.live-text.off {
+  color: #9a8c7f;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 138, 90, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(46, 138, 90, 0.2);
+  }
+}
+
+/* Most Relatable strip */
+.top-strip {
+  margin-bottom: 16px;
+}
+
+.strip-title {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.strip-cards {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.top-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 210px;
+  min-width: 150px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.top-card:hover {
+  border-color: var(--accent);
+  background: #faf6f0;
+}
+
+.top-card .prompt-chip {
+  font-size: 11px;
+  padding: 1px 8px;
+}
+
+.top-body {
+  font-size: 14px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.top-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+/* Reactions bar */
+.reactions {
+  margin: 8px 0 4px 0;
+}
+
+.reaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.reaction-btn:hover:not(:disabled) {
+  background: #e6d5c2;
+}
+
+.reaction-btn.reacted {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.reaction-btn.reacted:hover {
+  background: var(--accent-hover);
+}
+
+.reaction-btn:disabled {
+  cursor: default;
+}
+
+.reaction-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reaction-emoji {
+  font-size: 16px;
+}
+
+.reaction-count {
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+/* New post arrival flash */
+.post-card.new-post {
+  animation: new-post-flash 2s ease-out;
+}
+
+@keyframes new-post-flash {
+  0% {
+    background: #fdf3e3;
+    border-color: var(--accent);
+  }
+  100% {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+}
+
+/* General focus outlines for keyboard navigation */
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Footer */
+.app-footer {
+  margin-top: 24px;
+  padding: 18px 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.footer-kindness {
+  margin: 0 0 8px 0;
+}
+
+.footer-report {
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.footer-report:hover {
+  color: var(--accent-hover);
+}
+
+/* Mobile polish */
+@media (max-width: 430px) {
+  .wrap {
+    padding: 14px 12px 40px;
+  }
+  .post-card {
+    padding: 14px 16px;
+  }
+  .reaction-btn {
+    font-size: 14px;
+    padding: 5px 8px;
+  }
+  .top-card {
+    width: 170px;
+  }
+  body {
+    overflow-x: hidden;
+  }
+  .post-card,
+  .post-form,
+  .top-strip {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+

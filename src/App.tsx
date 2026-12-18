@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react'
 import { getProfile, setProfile } from './lib/identity.ts'
 import { PROMPTS } from './prompts.ts'
 import { TEAM } from './team.ts'
+import { REPORT_EMAIL } from './config.ts'
 import WhoAreYou from './components/WhoAreYou.tsx'
 import Feed from './components/Feed.tsx'
 import './App.css'
@@ -53,6 +54,12 @@ function App() {
           </div>
         )}
       </main>
+      <footer className="app-footer">
+        <p className="footer-kindness">Be kind. No confidential company or client details.</p>
+        <a className="footer-report" href={`mailto:${REPORT_EMAIL}?subject=Wisdom%20Wall%20report`}>
+          Report a post
+        </a>
+      </footer>
     </div>
   )
 }
