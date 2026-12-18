@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Post, PostWithMeta, ReactionCounts } from '../lib/types.ts'
-import { createPost, fetchPosts, fetchKudosForPerson, subscribeToChanges } from '../lib/api.ts'
+import { createPost, fetchPosts, fetchKudosForPerson } from '../lib/api.ts'
 import { getClientId, getProfile } from '../lib/identity.ts'
 import { TEAM } from '../team.ts'
 import { relativeTime } from '../lib/format.ts'
 import { goToKudos } from '../lib/routing.ts'
+import { subscribeToLive } from '../lib/live.ts'
 import ReactionBar from './ReactionBar.tsx'
 
 const THEMES: { key: string; label: string }[] = [
@@ -118,8 +119,8 @@ export default function Kudos({ profile, person }: KudosProps) {
   }, [isInbox, person])
 
   useEffect(() => {
-    return subscribeToChanges(
-      (post) => {
+    return subscribeToLive({
+      onPost: (post) => {
         if (!matches(post)) {
           return
         }
@@ -129,7 +130,7 @@ export default function Kudos({ profile, person }: KudosProps) {
         const entry: PostWithMeta = { ...post, reactions: { ...EMPTY_COUNTS }, replies: [] }
         setPosts((prev) => insertNewest(prev, entry))
       },
-      (reaction) => {
+      onReaction: (reaction) => {
         if (reaction.client_id === clientId) {
           return
         }
@@ -148,7 +149,7 @@ export default function Kudos({ profile, person }: KudosProps) {
           }),
         )
       },
-    )
+    })
   }, [clientId, isInbox, person, matches])
 
   const disabled =

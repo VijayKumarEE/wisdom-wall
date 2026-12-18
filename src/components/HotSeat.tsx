@@ -361,7 +361,7 @@ export default function HotSeat({ room: initialRoom, name }: HotSeatProps) {
             </div>
           )}
 
-          {phase === 'round' && round && (
+          {phase === 'round' && round && !presenter && (
             <div className="hotseat-round">
               <div className="hotseat-round-head">
                 <div>

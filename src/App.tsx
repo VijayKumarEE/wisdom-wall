@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, Component, type ReactNode } from 'react'
 import { getProfile, setProfile } from './lib/identity.ts'
 import { PROMPTS } from './prompts.ts'
 import { TEAM } from './team.ts'
@@ -14,6 +14,46 @@ import Kudos from './components/Kudos.tsx'
 import Nav from './components/Nav.tsx'
 import LiveStatus from './components/LiveStatus.tsx'
 import './App.css'
+
+interface ErrorBoundaryState {
+  hasError: boolean
+  error: Error | null
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode; fallback: (error: Error | null) => ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false, error: null }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback(this.state.error)
+    }
+    return this.props.children
+  }
+}
+
+function ErrorFallback({ error }: { error: Error | null }) {
+  const reset = () => {
+    window.location.reload()
+  }
+  return (
+    <div className="error-boundary" style={{ padding: '24px', textAlign: 'center' }}>
+      <h2 style={{ margin: '0 0 12px', color: 'var(--error)' }}>Something went wrong on this page</h2>
+      <button type="button" onClick={reset} className="post-button" style={{ marginBottom: '16px' }}>
+        Reload
+      </button>
+      {error && (
+        <pre style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'left', maxHeight: '200px', overflow: 'auto' }}>
+          {error.message}
+          {error.stack && `\n\n${error.stack}`}
+        </pre>
+      )}
+    </div>
+  )
+}
 
 function App() {
   const [profile, setProfileState] = useState<string | null>(getProfile())
@@ -83,31 +123,35 @@ function App() {
       ) : null}
 
         <main className={`wrap ${route.name === 'draw' ? 'draw-wrap' : ''}`}>
-          {route.name === 'wall' ? (
-            profile ? (
-              <Feed profile={profile} prompts={PROMPTS} />
+          <ErrorBoundary
+            fallback={(error) => <ErrorFallback error={error} />}
+          >
+            {route.name === 'wall' ? (
+              profile ? (
+                <Feed profile={profile} prompts={PROMPTS} />
+              ) : (
+                <div className="intro">
+                  <WhoAreYou team={TEAM} onSave={handleSave} />
+                </div>
+              )
+            ) : route.name === 'spotlight' ? (
+              <Spotlight
+                key={spotlightPerson}
+                profile={profile}
+                person={spotlightPerson}
+                presenter={presenter}
+                onPresenterChange={setPresenter}
+              />
+            ) : route.name === 'hotseat' ? (
+              <HotSeat key={route.room} room={route.room} name={profile ?? 'Guest'} />
+            ) : route.name === 'kudos' ? (
+              <Kudos key={route.person ?? 'feed'} profile={profile} person={route.person ?? null} />
+            ) : route.room ? (
+              <DrawRoom key={route.room} room={route.room} name={profile ?? 'Guest'} />
             ) : (
-              <div className="intro">
-                <WhoAreYou team={TEAM} onSave={handleSave} />
-              </div>
-            )
-          ) : route.name === 'spotlight' ? (
-            <Spotlight
-              key={spotlightPerson}
-              profile={profile}
-              person={spotlightPerson}
-              presenter={presenter}
-              onPresenterChange={setPresenter}
-            />
-          ) : route.name === 'hotseat' ? (
-            <HotSeat key={route.room} room={route.room} name={profile ?? 'Guest'} />
-          ) : route.name === 'kudos' ? (
-            <Kudos key={route.person ?? 'feed'} profile={profile} person={route.person ?? null} />
-          ) : route.room ? (
-            <DrawRoom key={route.room} room={route.room} name={profile ?? 'Guest'} />
-          ) : (
-            <DrawLobby />
-          )}
+              <DrawLobby />
+            )}
+          </ErrorBoundary>
         </main>
 
       <footer className="app-footer">
