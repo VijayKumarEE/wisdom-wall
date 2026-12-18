@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Post, PostWithMeta, Reaction, ReactionCounts } from '../lib/types.ts'
 import { fetchPosts, fetchTopPostsWithCounts } from '../lib/api.ts'
 import { getClientId } from '../lib/identity.ts'
-import { isSpotlightPost } from '../lib/spotlight.ts'
+import { isWallKey } from '../lib/keys.ts'
 import { subscribeToLive, useLiveStatus } from '../lib/live.ts'
 import PostForm from './PostForm.tsx'
 import PostCard from './PostCard.tsx'
@@ -52,7 +52,7 @@ function Feed({ profile, prompts }: FeedProps) {
       const data = await fetchPosts({
         promptKey: filterKey === null ? undefined : filterKey,
       })
-      setPosts(data.filter((post) => !isSpotlightPost(post)))
+      setPosts(data.filter((post) => isWallKey(post.prompt_key)))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load the feed')
     } finally {
@@ -63,7 +63,7 @@ function Feed({ profile, prompts }: FeedProps) {
   const mergeFresh = useCallback(
     (fresh: Post[]) => {
       setPosts((prev) => {
-        const visible = fresh.filter((post) => !isSpotlightPost(post))
+        const visible = fresh.filter((post) => isWallKey(post.prompt_key))
         if (visible.length === 0) {
           return prev
         }
@@ -134,7 +134,7 @@ function Feed({ profile, prompts }: FeedProps) {
       const data = await fetchTopPostsWithCounts(50)
       setTopPosts(
         data
-          .filter((post) => !isSpotlightPost(post))
+          .filter((post) => isWallKey(post.prompt_key))
           .filter((post) => totalReactions(post.reactions) > 0)
           .sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions))
           .slice(0, STRIP_LIMIT),
@@ -152,7 +152,7 @@ function Feed({ profile, prompts }: FeedProps) {
 
   const addPost = useCallback(
     (post: Post) => {
-      if (isSpotlightPost(post)) {
+      if (!isWallKey(post.prompt_key)) {
         return
       }
       if (postsRef.current.some((p) => p.id === post.id)) {
@@ -177,7 +177,7 @@ function Feed({ profile, prompts }: FeedProps) {
 
   const handlePost = useCallback(
     (post: Post) => {
-      if (isSpotlightPost(post)) {
+      if (!isWallKey(post.prompt_key)) {
         return
       }
       if (postsRef.current.some((p) => p.id === post.id)) {

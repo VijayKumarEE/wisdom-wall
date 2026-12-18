@@ -234,6 +234,50 @@ export async function fetchTopPostsWithCounts(limit = 3): Promise<PostWithMeta[]
   }
 }
 
+export async function fetchKudosForPerson(person: string): Promise<PostWithMeta[]> {
+  try {
+    const { data, error } = await supabase
+      .from('posts')
+      .select('*')
+      .is('parent_id', null)
+      .eq('hidden', false)
+      .ilike('prompt_key', `kudos:${person}:%`)
+      .order('created_at', { ascending: false })
+      .limit(100)
+    check(error)
+
+    const posts = (data ?? []) as Post[]
+    const reactionsByPost: Record<string, ReactionCounts> = {}
+
+    if (posts.length > 0) {
+      const ids = posts.map((post) => post.id)
+      const { data: rows, error: countsError } = await supabase
+        .from('reaction_counts')
+        .select('post_id, kind, n')
+        .in('post_id', ids)
+      check(countsError)
+
+      for (const row of (rows ?? []) as ReactionCountRow[]) {
+        if (!reactionsByPost[row.post_id]) {
+          reactionsByPost[row.post_id] = { ...EMPTY_COUNTS }
+        }
+        reactionsByPost[row.post_id][row.kind] = row.n
+      }
+    }
+
+    return posts.map((post) => ({
+      ...post,
+      reactions: reactionsByPost[post.id] ?? { ...EMPTY_COUNTS },
+      replies: [],
+    }))
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error('Failed to load kudos')
+  }
+}
+
 export function subscribeToChanges(
   onPostChange: (post: Post) => void,
   onReactionChange: (reaction: Reaction) => void,

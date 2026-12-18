@@ -9,6 +9,8 @@ import Feed from './components/Feed.tsx'
 import Spotlight from './components/Spotlight.tsx'
 import DrawRoom from './components/DrawRoom.tsx'
 import DrawLobby from './components/DrawLobby.tsx'
+import HotSeat from './components/HotSeat.tsx'
+import Kudos from './components/Kudos.tsx'
 import Nav from './components/Nav.tsx'
 import LiveStatus from './components/LiveStatus.tsx'
 import './App.css'
@@ -80,7 +82,7 @@ function App() {
         </div>
       ) : null}
 
-<main className={`wrap ${route.name === 'draw' ? 'draw-wrap' : ''}`}>
+        <main className={`wrap ${route.name === 'draw' ? 'draw-wrap' : ''}`}>
           {route.name === 'wall' ? (
             profile ? (
               <Feed profile={profile} prompts={PROMPTS} />
@@ -97,6 +99,10 @@ function App() {
               presenter={presenter}
               onPresenterChange={setPresenter}
             />
+          ) : route.name === 'hotseat' ? (
+            <HotSeat key={route.room} room={route.room} name={profile ?? 'Guest'} />
+          ) : route.name === 'kudos' ? (
+            <Kudos key={route.person ?? 'feed'} profile={profile} person={route.person ?? null} />
           ) : route.room ? (
             <DrawRoom key={route.room} room={route.room} name={profile ?? 'Guest'} />
           ) : (
