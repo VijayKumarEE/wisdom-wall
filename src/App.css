@@ -990,25 +990,701 @@ button:focus-visible {
   background: var(--chip-bg);
 }
 
-/* Draw placeholder */
-.draw-placeholder {
+/* Draw & Guess */
+.draw-wrap {
+  max-width: 1120px;
+}
+
+.draw-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.draw-lobby {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 40px;
+}
+
+.draw-lobby-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 40px 28px;
-  text-align: center;
+  box-shadow: var(--shadow);
+  padding: 32px;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.draw-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.draw-lobby-card h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.draw-lobby-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.draw-join {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.draw-join-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.draw-join-form {
+  display: flex;
+  gap: 10px;
+}
+
+.draw-join-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+.draw-join-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.draw-lobby-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.draw-error {
+  margin: 10px 0 0;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.draw-primary,
+.draw-secondary,
+.draw-toggle,
+.draw-danger {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-size: 15px;
+  border: 1px solid transparent;
+}
+
+.draw-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.draw-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.draw-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.draw-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.draw-secondary:hover:not(:disabled) {
+  background: var(--chip-bg);
+}
+
+.draw-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.draw-toggle {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.draw-toggle:hover {
+  background: var(--chip-bg);
+}
+
+.draw-toggle.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.draw-danger {
+  background: var(--error-bg);
+  border-color: #e4c0b8;
+  color: var(--error);
+}
+
+.draw-danger:hover {
+  background: #f6ded8;
+}
+
+.draw-big {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 17px;
+}
+
+.draw-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
   box-shadow: var(--shadow);
 }
 
-.draw-placeholder h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
+.draw-room-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.draw-placeholder p {
+.draw-room-title {
   margin: 0;
+  font-size: 20px;
+}
+
+.draw-room-code {
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  background: var(--chip-bg);
+  color: #5c4837;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 15px;
+}
+
+.draw-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-size: 17px;
+}
+
+.draw-connection-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9a898;
+}
+
+.draw-connection.is-connected .draw-connection-dot {
+  background: #2e8a5a;
+  box-shadow: 0 0 0 3px rgba(46, 138, 90, 0.15);
+}
+
+.draw-leave {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.draw-leave:hover {
+  text-decoration: underline;
+}
+
+.draw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+.draw-main,
+.draw-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.draw-round-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+}
+
+.draw-round-status {
+  font-weight: 600;
+}
+
+.draw-timer {
+  font-size: 15px;
+  font-weight: 700;
+  color: #5c4837;
+  background: var(--chip-bg);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.draw-timer.is-urgent {
+  background: #f6ded8;
+  color: var(--error);
+}
+
+.draw-result {
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  font-size: 18px;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.draw-result-correct {
+  background: #e7f1e6;
+  border-color: #b7d3ba;
+  color: #24512f;
+}
+
+.draw-result-timeout,
+.draw-result-giveUp {
+  background: #f7eee2;
+  border-color: #e4d0ba;
+  color: #5c4837;
+}
+
+.draw-word-line {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.draw-secret-word {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  word-break: break-word;
+}
+
+.draw-masked-word {
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-word;
+}
+
+.draw-masked-word.is-empty {
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: normal;
+}
+
+.draw-canvas-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.draw-canvas-stage {
+  position: relative;
+  width: 100%;
+  min-width: 320px;
+  aspect-ratio: 4 / 3;
+  background: #fffdf9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  touch-action: none;
+}
+
+.draw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fffdf9;
+}
+
+.draw-canvas.is-drawable {
+  cursor: crosshair;
+}
+
+.draw-canvas:not(.is-drawable) {
+  cursor: default;
+}
+
+.draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.draw-tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.draw-tool-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.draw-colors,
+.draw-sizes,
+.draw-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.draw-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  padding: 0;
+}
+
+.draw-swatch.is-active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.draw-size-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.draw-size-button span {
+  background: var(--text);
+  display: block;
+}
+
+.draw-size-button.is-active {
+  border-color: var(--accent);
+  background: var(--chip-bg);
+}
+
+.draw-toolbar .draw-secondary {
+  align-self: flex-end;
+}
+
+.draw-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.draw-guess-form {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.draw-play-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.draw-guess-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.draw-guess-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.draw-drawer-note {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.draw-sidebar {
+  gap: 14px;
+}
+
+.draw-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.draw-panel-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.draw-player-list,
+.draw-guess-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.draw-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #faf6f0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.draw-player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draw-you {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: var(--chip-bg);
+  color: #5c4837;
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.draw-player-score {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.draw-guess-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: #faf6f0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.draw-guess-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.draw-guess-text {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.draw-panel-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .draw-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .draw-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .draw-sidebar > .draw-big {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .draw-lobby-card {
+    padding: 24px 20px;
+  }
+
+  .draw-room-header {
+    padding: 12px 14px;
+  }
+
+  .draw-room-heading {
+    gap: 8px;
+  }
+
+  .draw-room-title {
+    font-size: 18px;
+  }
+
+  .draw-toolbar {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .draw-tool-group {
+    width: 100%;
+  }
+
+  .draw-colors,
+  .draw-sizes,
+  .draw-tools {
+    gap: 6px;
+  }
+
+  .draw-swatch {
+    width: 38px;
+    height: 38px;
+  }
+
+  .draw-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .draw-guess-form {
+    flex-direction: column;
+  }
+
+  .draw-guess-form .draw-primary {
+    width: 100%;
+  }
+
+  .draw-play-row {
+    flex-direction: column;
+  }
+
+  .draw-play-row .draw-secondary {
+    width: 100%;
+  }
+
+  .draw-join-form {
+    flex-direction: column;
+  }
+
+  .draw-join-form .draw-secondary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .draw-wrap {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .draw-page {
+    min-width: 320px;
+  }
+
+  body {
+    min-width: 340px;
+  }
 }
 
 @media (max-width: 860px) {

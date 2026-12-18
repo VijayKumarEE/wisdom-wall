@@ -7,7 +7,8 @@ import { parseRoute, spotlightHash } from './lib/routing.ts'
 import WhoAreYou from './components/WhoAreYou.tsx'
 import Feed from './components/Feed.tsx'
 import Spotlight from './components/Spotlight.tsx'
-import DrawPlaceholder from './components/DrawPlaceholder.tsx'
+import DrawRoom from './components/DrawRoom.tsx'
+import DrawLobby from './components/DrawLobby.tsx'
 import Nav from './components/Nav.tsx'
 import LiveStatus from './components/LiveStatus.tsx'
 import './App.css'
@@ -79,27 +80,29 @@ function App() {
         </div>
       ) : null}
 
-      <main className="wrap">
-        {route.name === 'wall' ? (
-          profile ? (
-            <Feed profile={profile} prompts={PROMPTS} />
+<main className={`wrap ${route.name === 'draw' ? 'draw-wrap' : ''}`}>
+          {route.name === 'wall' ? (
+            profile ? (
+              <Feed profile={profile} prompts={PROMPTS} />
+            ) : (
+              <div className="intro">
+                <WhoAreYou team={TEAM} onSave={handleSave} />
+              </div>
+            )
+          ) : route.name === 'spotlight' ? (
+            <Spotlight
+              key={spotlightPerson}
+              profile={profile}
+              person={spotlightPerson}
+              presenter={presenter}
+              onPresenterChange={setPresenter}
+            />
+          ) : route.room ? (
+            <DrawRoom key={route.room} room={route.room} name={profile ?? 'Guest'} />
           ) : (
-            <div className="intro">
-              <WhoAreYou team={TEAM} onSave={handleSave} />
-            </div>
-          )
-        ) : route.name === 'spotlight' ? (
-          <Spotlight
-            key={spotlightPerson}
-            profile={profile}
-            person={spotlightPerson}
-            presenter={presenter}
-            onPresenterChange={setPresenter}
-          />
-        ) : (
-          <DrawPlaceholder />
-        )}
-      </main>
+            <DrawLobby />
+          )}
+        </main>
 
       <footer className="app-footer">
         <p className="footer-kindness">Be kind. No confidential company or client details.</p>

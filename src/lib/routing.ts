@@ -1,7 +1,7 @@
 export type Route =
   | { name: 'wall' }
   | { name: 'spotlight'; person: string | null }
-  | { name: 'draw' }
+  | { name: 'draw'; room: string | null }
 
 export function parseRoute(hash: string): Route {
   const path = hash.startsWith('#') ? hash.slice(1) : hash
@@ -16,7 +16,10 @@ export function parseRoute(hash: string): Route {
   }
 
   if (segments[0] === 'draw') {
-    return { name: 'draw' }
+    return {
+      name: 'draw',
+      room: segments[1] ? decodeURIComponent(segments[1]).toUpperCase() : null,
+    }
   }
 
   return { name: 'wall' }
