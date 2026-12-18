@@ -16,6 +16,12 @@ function check(error: unknown): void {
   }
 }
 
+type ReactionCountRow = {
+  post_id: string
+  kind: ReactionKind
+  n: number
+}
+
 const EMPTY_COUNTS: ReactionCounts = { been_there: 0, ha: 0, wise: 0 }
 
 export async function fetchPosts({
@@ -48,7 +54,7 @@ export async function fetchPosts({
         .in('post_id', ids)
       check(countsError)
 
-      for (const row of rows ?? []) {
+      for (const row of (rows ?? []) as ReactionCountRow[]) {
         if (!reactionsByPost[row.post_id]) {
           reactionsByPost[row.post_id] = { ...EMPTY_COUNTS }
         }
