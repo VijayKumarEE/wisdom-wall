@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Post, PostWithMeta, Reaction, ReactionCounts } from '../lib/types.ts'
-import { fetchPosts, fetchTopPostsWithCounts, subscribeToChanges } from '../lib/api.ts'
+import { fetchPosts, fetchTopPostsWithCounts } from '../lib/api.ts'
 import { getClientId } from '../lib/identity.ts'
+import { isSpotlightPost } from '../lib/spotlight.ts'
+import { subscribeToLive, useLiveStatus } from '../lib/live.ts'
 import PostForm from './PostForm.tsx'
 import PostCard from './PostCard.tsx'
 import type { Prompt } from '../prompts.ts'
@@ -31,7 +33,6 @@ function Feed({ profile, prompts }: FeedProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [filterKey, setFilterKey] = useState<string | null>(null)
-  const [live, setLive] = useState(false)
   const [topPosts, setTopPosts] = useState<PostWithMeta[]>([])
   const [newPostIds, setNewPostIds] = useState<Set<string>>(new Set())
 
@@ -47,13 +48,11 @@ function Feed({ profile, prompts }: FeedProps) {
   })
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
     try {
       const data = await fetchPosts({
         promptKey: filterKey === null ? undefined : filterKey,
       })
-      setPosts(data)
+      setPosts(data.filter((post) => !isSpotlightPost(post)))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load the feed')
     } finally {
@@ -64,8 +63,12 @@ function Feed({ profile, prompts }: FeedProps) {
   const mergeFresh = useCallback(
     (fresh: Post[]) => {
       setPosts((prev) => {
+        const visible = fresh.filter((post) => !isSpotlightPost(post))
+        if (visible.length === 0) {
+          return prev
+        }
         const byId = new Map(prev.map((p) => [p.id, p]))
-        for (const post of fresh) {
+        for (const post of visible) {
           const existing = byId.get(post.id)
           byId.set(post.id, {
             ...post,
@@ -73,7 +76,7 @@ function Feed({ profile, prompts }: FeedProps) {
             replies: existing?.replies ?? [],
           })
         }
-        return fresh.map((post) => byId.get(post.id)!)
+        return visible.map((post) => byId.get(post.id)!)
       })
     },
     [],
@@ -91,7 +94,9 @@ function Feed({ profile, prompts }: FeedProps) {
   }, [filterKey, mergeFresh])
 
   useEffect(() => {
-    load()
+    ;(async () => {
+      await load()
+    })()
   }, [load])
 
   useEffect(() => {
@@ -126,11 +131,13 @@ function Feed({ profile, prompts }: FeedProps) {
     }
     topRefreshRef.current = now
     try {
-      const data = await fetchTopPostsWithCounts(STRIP_LIMIT)
+      const data = await fetchTopPostsWithCounts(50)
       setTopPosts(
         data
+          .filter((post) => !isSpotlightPost(post))
           .filter((post) => totalReactions(post.reactions) > 0)
-          .sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)),
+          .sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions))
+          .slice(0, STRIP_LIMIT),
       )
     } catch {
       // Keep the strip as it was; never surface top-post errors inline.
@@ -138,11 +145,16 @@ function Feed({ profile, prompts }: FeedProps) {
   }, [])
 
   useEffect(() => {
-    refreshTopPosts()
+    ;(async () => {
+      await refreshTopPosts()
+    })()
   }, [refreshTopPosts])
 
   const addPost = useCallback(
     (post: Post) => {
+      if (isSpotlightPost(post)) {
+        return
+      }
       if (postsRef.current.some((p) => p.id === post.id)) {
         return
       }
@@ -165,6 +177,9 @@ function Feed({ profile, prompts }: FeedProps) {
 
   const handlePost = useCallback(
     (post: Post) => {
+      if (isSpotlightPost(post)) {
+        return
+      }
       if (postsRef.current.some((p) => p.id === post.id)) {
         return
       }
@@ -210,13 +225,13 @@ function Feed({ profile, prompts }: FeedProps) {
     [clientId, refreshTopPosts],
   )
 
+  const live = useLiveStatus()
+
   useEffect(() => {
-    setLive(true)
-    const unsubscribe = subscribeToChanges(handlePost, handleReaction)
-    return () => {
-      unsubscribe()
-      setLive(false)
-    }
+    return subscribeToLive({
+      onPost: handlePost,
+      onReaction: handleReaction,
+    })
   }, [handlePost, handleReaction])
 
   const scrollToPost = useCallback(

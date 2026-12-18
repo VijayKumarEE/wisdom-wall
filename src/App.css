@@ -783,3 +783,240 @@ button:focus-visible {
   }
 }
 
+
+/* Top navigation */
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.top-nav {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.nav-tab {
+  display: inline-block;
+  padding: 10px 16px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  color: var(--text);
+  background: var(--chip-bg);
+}
+
+.nav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Spotlight */
+.spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.spotlight-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.spotlight-picker-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.person-select {
+  font-size: 16px;
+  padding: 8px 12px;
+  min-width: 190px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.presenter-toggle {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.presenter-toggle:hover {
+  background: var(--chip-bg);
+}
+
+.spotlight-reminder {
+  margin: 0;
+  padding: 12px 16px;
+  background: #f4eadf;
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  font-size: 15px;
+  color: #4b3b31;
+}
+
+.spotlight-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.spotlight-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.spotlight-column h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.spotlight-column .post-form {
+  margin-bottom: 0;
+}
+
+.spotlight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spotlight-loading,
+.spotlight-empty {
+  margin: 0;
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* Presenter mode */
+.spotlight-presenter .post-card {
+  padding: 24px;
+}
+
+.spotlight-presenter .post-body {
+  font-size: 28px;
+  line-height: 1.45;
+}
+
+.spotlight-presenter .post-head {
+  margin-bottom: 14px;
+}
+
+.spotlight-presenter .prompt-chip {
+  font-size: 14px;
+}
+
+.spotlight-presenter .post-time,
+.spotlight-presenter .post-author {
+  font-size: 15px;
+}
+
+.spotlight-presenter .reaction-btn {
+  font-size: 18px;
+  padding: 10px 14px;
+}
+
+.spotlight-columns--presenter .spotlight-column h3 {
+  font-size: 24px;
+}
+
+.presenter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.presenter-header h2 {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.presenter-counts {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.presenter-exit {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.presenter-exit:hover {
+  background: var(--chip-bg);
+}
+
+/* Draw placeholder */
+.draw-placeholder {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.draw-placeholder h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+}
+
+.draw-placeholder p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+@media (max-width: 860px) {
+  .spotlight-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .presenter-toggle {
+    margin-left: 0;
+  }
+}

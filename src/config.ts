@@ -1,1 +1,1 @@
-export const REPORT_EMAIL = 'reports@example.com'
+export const REPORT_EMAIL = 'vijay.kumar@equalexperts.com'

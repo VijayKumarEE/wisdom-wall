@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Post, PostWithMeta, ReactionCounts } from '../lib/types.ts'
 import { createPost, fetchReplies } from '../lib/api.ts'
 import { relativeTime } from '../lib/format.ts'
@@ -13,45 +13,39 @@ interface PostCardProps {
 
 function PostCard({ post, promptLabel, profile, isNew }: PostCardProps) {
   const [replyOpen, setReplyOpen] = useState(false)
-  const [replies, setReplies] = useState<Post[]>(post.replies ?? [])
+  const [fetchedReplies, setFetchedReplies] = useState<Post[]>([])
   const [repliesLoading, setRepliesLoading] = useState(false)
   const [repliesError, setRepliesError] = useState<string | null>(null)
   const [replyBody, setReplyBody] = useState('')
   const [replyAnon, setReplyAnon] = useState(false)
   const [sending, setSending] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [flash, setFlash] = useState(false)
 
   const emptyCounts: ReactionCounts = { been_there: 0, ha: 0, wise: 0 }
+
+  const replies = useMemo(() => {
+    const byId = new Map<string, Post>()
+    for (const reply of post.replies ?? []) {
+      byId.set(reply.id, reply)
+    }
+    for (const reply of fetchedReplies) {
+      byId.set(reply.id, reply)
+    }
+    return [...byId.values()]
+  }, [post.replies, fetchedReplies])
 
   const loadReplies = async () => {
     setRepliesLoading(true)
     setRepliesError(null)
     try {
       const data = await fetchReplies(post.id)
-      setReplies(data)
+      setFetchedReplies(data)
     } catch (err) {
       setRepliesError(err instanceof Error ? err.message : 'Failed to load replies')
     } finally {
       setRepliesLoading(false)
     }
   }
-
-  // Merge live-added replies arriving via the parent post's `replies` prop.
-  useEffect(() => {
-    setReplies((prev) => {
-      const ids = new Set(prev.map((r) => r.id))
-      const incoming = (post.replies ?? []).filter((r) => !ids.has(r.id))
-      return incoming.length > 0 ? [...prev, ...incoming] : prev
-    })
-  }, [post.replies])
-
-  useEffect(() => {
-    if (!isNew) return
-    setFlash(true)
-    const timer = setTimeout(() => setFlash(false), 2000)
-    return () => clearTimeout(timer)
-  }, [isNew])
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -64,7 +58,7 @@ function PostCard({ post, promptLabel, profile, isNew }: PostCardProps) {
         displayName: replyAnon ? null : profile,
         parentId: post.id,
       })
-      setReplies((prev) => [...prev, created])
+      setFetchedReplies((prev) => [...prev, created])
       setReplyBody('')
       setReplyAnon(false)
     } catch (err) {
@@ -77,7 +71,7 @@ function PostCard({ post, promptLabel, profile, isNew }: PostCardProps) {
   const isVeteran = post.prompt_key === 'ask_veteran'
 
   return (
-    <article className={`post-card ${flash ? 'new-post' : ''}`}>
+    <article className={`post-card ${isNew ? 'new-post' : ''}`}>
       <div className="post-head">
         <span className="prompt-chip">{promptLabel}</span>
         <span className="post-time">{relativeTime(post.created_at)}</span>
