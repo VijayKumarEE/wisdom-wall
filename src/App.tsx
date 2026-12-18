@@ -99,15 +99,17 @@ function App() {
             <p className="brand-sub">Decades of experience. Share a story, learn from a few.</p>
           </div>
           <div className="header-actions">
-            <LiveStatus />
-            {profile ? (
-              <>
-                <span className="greeting">Hi, {profile}</span>
-                <button type="button" className="switch" onClick={() => setSwitchOpen(true)}>
-                  Switch
-                </button>
-              </>
-            ) : null}
+            <div className="greeting-pill">
+              {profile ? (
+                <>
+                  <span className="greeting">Hi, {profile}</span>
+                  <button type="button" className="switch" onClick={() => setSwitchOpen(true)}>
+                    Switch
+                  </button>
+                  <LiveStatus />
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
 

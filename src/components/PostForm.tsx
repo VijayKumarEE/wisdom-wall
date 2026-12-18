@@ -42,7 +42,7 @@ function PostForm({ prompts, profile, onCreated }: PostFormProps) {
   }
 
   return (
-    <form className="post-form" onSubmit={handleSubmit}>
+    <form className="post-form" id="share-story" onSubmit={handleSubmit}>
       <h3 className="form-title">Share a story</h3>
       <div className="field">
         <label className="field-label">Prompt</label>

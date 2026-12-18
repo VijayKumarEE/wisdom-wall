@@ -29,9 +29,9 @@ function truncate(text: string, max = STRIP_TRUNCATE): string {
 }
 
 function Feed({ profile, prompts }: FeedProps) {
-  const [posts, setPosts] = useState<PostWithMeta[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+const [posts, setPosts] = useState<PostWithMeta[]>([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState<string | null>(null)
   const [filterKey, setFilterKey] = useState<string | null>(null)
   const [topPosts, setTopPosts] = useState<PostWithMeta[]>([])
   const [newPostIds, setNewPostIds] = useState<Set<string>>(new Set())
@@ -241,10 +241,42 @@ function Feed({ profile, prompts }: FeedProps) {
     [],
   )
 
+  const scrollToForm = useCallback(() => {
+    const el = document.getElementById('share-story')
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
   const labelFor = (key: string) => prompts.find((p) => p.key === key)?.label ?? key
 
   return (
     <section className="feed">
+      <section className="wall-hero">
+        <div className="hero-row">
+          <div>
+            <p className="hero-eyebrow">Decades of experience.</p>
+            <h1 className="hero-title">Hard-Won Wisdom</h1>
+            <p className="hero-sub">Share a story. Learn from a few.</p>
+          </div>
+          <button
+            type="button"
+            className="btn-icon hero-scroll"
+            aria-label="Scroll to the share form"
+            onClick={scrollToForm}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 12h14M12 5l7 7-7 7"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </svg>
+          </button>
+        </div>
+      </section>
+
       <div className="feed-header">
         <span className="feed-count">{posts.length} stories shared</span>
         <span className="live-status">

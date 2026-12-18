@@ -1,0 +1,235 @@
+/* src/theme.css — Wisdom Wall soft-glass design tokens (single import point) */
+
+/* ---- Fonts: loaded via index.html; tokens reference them here ---- */
+
+/* ---- Colour tokens ---- */
+:root {
+  /* Text */
+  --ink: #2a2140;
+  --ink-soft: #463a66;
+  --muted: #6b6190;
+  --muted-soft: #9a91c0;
+
+  /* Accent */
+  --primary: #7c5cff;
+  --primary-hover: #6a48e0;
+  --primary-soft: rgba(124, 92, 255, 0.14);
+  --primary-border: rgba(124, 92, 255, 0.45);
+  --primary-text: #ffffff;
+
+  /* Surfaces */
+  --surface: rgba(255, 255, 255, 0.65);
+  --surface-strong: rgba(255, 255, 255, 0.82);
+  --border: rgba(255, 255, 255, 0.72);
+  --border-hover: rgba(255, 255, 255, 0.9);
+
+  /* Error (soft, never alone as colour signal) */
+  --error: #c44a5a;
+  --error-soft: rgba(196, 74, 90, 0.10);
+  --error-border: rgba(196, 74, 90, 0.30);
+
+  /* Page background: lavender gradient with a pale peach/blue hint */
+  --bg-gradient: linear-gradient(
+    135deg,
+    #efe9ff 0%,
+    #dccfff 38%,
+    #f6f1ff 70%,
+    #eef4ff 100%
+  );
+
+  /* Effects */
+  --shadow-soft: 0 20px 60px rgba(124, 92, 255, 0.15);
+  --shadow-card: 0 12px 34px rgba(42, 33, 64, 0.09);
+  --shadow-glow: 0 0 26px rgba(124, 92, 255, 0.35);
+  --glass-blur: blur(14px) saturate(150%);
+  --radius: 26px;
+  --radius-pill: 9999px;
+}
+
+/* ---- Base ---- */
+html {
+  font-size: 17px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 12px 0;
+  color: var(--ink);
+}
+
+/* ---- Focus rings (keyboard navigation) ---- */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ---- Background decoration: behind everything, no interaction ---- */
+.bg-decoration {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+}
+
+.orb--violet {
+  top: -8%;
+  left: 8%;
+  width: 760px;
+  height: 760px;
+  background: radial-gradient(circle at 40% 40%, #b388ff, transparent 68%);
+  animation: drift-1 24s ease-in-out infinite alternate;
+}
+
+.orb--pink {
+  bottom: -12%;
+  right: 6%;
+  width: 660px;
+  height: 660px;
+  background: radial-gradient(circle at 60% 50%, #e1aaff, transparent 68%);
+  animation: drift-2 20s ease-in-out infinite alternate 4s;
+}
+
+.orb--blue {
+  top: 22%;
+  left: 48%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle at 50% 45%, #a5d8ff, transparent 68%);
+  animation: drift-3 28s ease-in-out infinite alternate 8s;
+}
+
+.glass-shape {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 24px rgba(124, 92, 255, 0.12);
+}
+
+.glass-circle {
+  top: 14%;
+  right: 12%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.7), rgba(124, 92, 255, 0.08));
+  animation: drift-4 22s ease-in-out infinite alternate 2s;
+}
+
+.glass-triangle {
+  bottom: 20%;
+  left: 10%;
+  width: 340px;
+  height: 300px;
+  clip-path: polygon(30% 0%, 100% 28%, 92% 100%, 8% 100%, 0% 28%);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), rgba(225, 170, 255, 0.1));
+  animation: drift-5 26s ease-in-out infinite alternate 6s;
+}
+
+@keyframes drift-1 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(26px, -34px);
+  }
+}
+
+@keyframes drift-2 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-22px, 30px);
+  }
+}
+
+@keyframes drift-3 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(18px, 22px);
+  }
+}
+
+@keyframes drift-4 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-16px, 28px);
+  }
+}
+
+@keyframes drift-5 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(20px, -20px);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(124, 92, 255, 0.25);
+  }
+}
+
+/* ---- Reduced motion: disable decorative animation only ---- */
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .glass-shape {
+    animation: none !important;
+  }
+  .live-dot.live {
+    animation: none;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.3);
+  }
+}
